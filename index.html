@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Customer Churn Intelligence</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+<style>
+
+body{
+background:#f4f6fb;
+font-family:Segoe UI;
+}
+
+.sidebar{
+background:#111827;
+color:white;
+min-height:100vh;
+padding:25px;
+position:sticky;
+top:0;
+}
+
+.dashboard{
+padding:3vw;
+max-width:1400px;
+margin:auto;
+}
+
+.card{
+border:none;
+border-radius:14px;
+box-shadow:0 6px 25px rgba(0,0,0,0.05);
+height:100%;
+}
+
+.metric{
+font-size:40px;
+font-weight:700;
+}
+
+.high{color:#ef4444}
+.medium{color:#f59e0b}
+.low{color:#10b981}
+
+.section-title{
+font-weight:600;
+margin-bottom:10px;
+}
+
+#gauge{
+width:100%;
+height:40vh;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container-fluid">
+<div class="row">
+
+<!-- SIDEBAR -->
+
+<div class="col-lg-3 col-md-4 col-sm-12 sidebar">
+
+<h4>Churn Analyzer</h4>
+
+<form method="POST">
+
+<label>Tenure (months)</label>
+<input class="form-control mb-2" type="number" name="tenure" required>
+
+<label>Monthly Charges</label>
+<input class="form-control mb-2" type="number" step="0.1" name="monthly" required>
+
+<label>Contract</label>
+
+<select class="form-control mb-2" name="contract">
+
+<option>Month-to-month</option>
+<option>One year</option>
+<option>Two year</option>
+
+</select>
+
+<label>Payment Method</label>
+
+<select class="form-control mb-3" name="payment">
+
+<option>Electronic check</option>
+<option>Mailed check</option>
+<option>Bank transfer (automatic)</option>
+<option>Credit card (automatic)</option>
+
+</select>
+
+<button class="btn btn-primary w-100">Analyze Customer</button>
+
+</form>
+
+</div>
+
+
+<!-- MAIN DASHBOARD -->
+
+<div class="col-lg-9 col-md-8 col-sm-12 dashboard">
+
+<h2>Customer Churn Risk Dashboard</h2>
+
+<p class="text-muted"></p>
+
+{% if prediction %}
+
+<!-- KPI ROW -->
+
+<div class="row">
+
+<div class="col-xl-4 col-md-6 col-sm-12 mb-3">
+
+<div class="card p-4 text-center">
+
+<div class="section-title">Churn Risk</div>
+
+<div class="metric
+
+{% if prediction>65 %}
+high
+{% elif prediction>40 %}
+medium
+{% else %}
+low
+{% endif %}
+">
+
+{{prediction}}%
+
+</div>
+
+</div>
+
+</div>
+
+
+<div class="col-xl-4 col-md-6 col-sm-12 mb-3">
+
+<div class="card p-4 text-center">
+
+<div class="section-title">Customer Status</div>
+
+{% if prediction>65 %}
+High Risk
+{% elif prediction>40 %}
+Moderate Risk
+{% else %}
+Low Risk
+{% endif %}
+
+</div>
+
+</div>
+
+
+<div class="col-xl-4 col-md-6 col-sm-12 mb-3">
+
+<div class="card p-4 text-center">
+
+<div class="section-title">Retention Priority</div>
+
+{% if prediction>65 %}
+Immediate Action
+{% elif prediction>40 %}
+Monitor
+{% else %}
+Healthy
+{% endif %}
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- GAUGE -->
+
+<div class="card p-4">
+
+<div class="section-title">Churn Probability</div>
+
+<div id="gauge"></div>
+
+</div>
+
+
+<!-- RECOMMENDATIONS -->
+
+<div class="card p-4 mt-3">
+
+<div class="section-title">Retention Recommendations</div>
+
+<ul>
+
+{% if prediction>65 %}
+<li>Offer retention discount</li>
+<li>Provide priority customer support</li>
+<li>Encourage long-term contract</li>
+
+{% elif prediction>40 %}
+
+<li>Send engagement campaigns</li>
+<li>Offer service bundle</li>
+<li>Monitor satisfaction</li>
+
+{% else %}
+
+<li>Customer stable</li>
+<li>Upsell premium plans</li>
+
+{% endif %}
+
+</ul>
+
+</div>
+
+<script>
+
+var data=[{
+
+type:"indicator",
+mode:"gauge+number",
+
+value:{{prediction}},
+
+title:{text:"Churn Risk %"},
+
+gauge:{axis:{range:[0,100]}}
+
+}]
+
+var layout={
+
+autosize:true,
+margin:{t:40,b:40,l:40,r:40}
+
+}
+
+Plotly.newPlot('gauge',data,layout,{responsive:true})
+
+</script>
+
+{% endif %}
+
+</div>
+
+</div>
+</div>
+
+</body>
+</html>
